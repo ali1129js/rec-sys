@@ -93,8 +93,9 @@ export async function buildCore(opts: CoreBuildOptions = {}): Promise<CoreItemMe
   );
   const picks = eligible.slice(0, CORE_PARAMS.items);
   const indexOf = new Map<number, number>(picks.map((p, i) => [p.movieId, i]));
+  const leastPopular = picks.at(-1);
   log(
-    `selected ${picks.length}; least popular has ${movieCnt[picks[picks.length - 1]!.movieId]} ratings`,
+    `selected ${picks.length}; least popular has ${leastPopular ? movieCnt[leastPopular.movieId] : 0} ratings`,
   );
 
   // Pass 2: adjusted-cosine accumulation over the selected movies only.

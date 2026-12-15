@@ -37,3 +37,11 @@ See `src/styles/contrast.test.ts` and `src/components/MotionToggle.tsx`.
 The repo had no formatter. Prettier is now a dev dependency, with `.prettierrc.json` (printWidth 100, trailingComma all, the same as the other personal repos), `.prettierignore` for build output, the lockfile and the generated `public/data` files, and the scripts `format` and `format:check`. The files were formatted once; the diff only changes whitespace, line breaks and Markdown list markers, and all 245 tests still pass.
 
 The `ci` job in `deploy.yml` runs `npm run format:check` right after `npm ci`, so a file that drifts from the style fails CI. The Pages deploy steps are unchanged. Lesson: a formatter is only useful if something checks it. Running the check in CI is what keeps the style from drifting back.
+
+## Linting with TypeScript 7 (REC-04)
+
+ESLint with `typescript-eslint` and the React hooks plugin now runs as `npm run lint`, and the `ci` job in `deploy.yml` runs it after `format:check`.
+
+This repo uses TypeScript 7, and `typescript-eslint` does not support TypeScript 7 yet, as in movie-recommender (MOV-11). The setup recommended by the TypeScript team keeps both side by side: `typescript` is an alias of `@typescript/typescript6`, which gives the linter the 6.0 API, and `@typescript/native` is TypeScript 7, which still provides `tsc`. `npx tsc --version` prints 7.0.2. `@testing-library/dom` is a direct dev dependency, because an install with `--legacy-peer-deps` can drop it.
+
+ESLint found 4 real problems, all fixed without switching rules off: a non-null assertion (`!`) in `scripts/build-core.ts`, `SearchBox` resetting the active option in an effect (it now adjusts the state during render), `useCatalog` writing a ref during render (moved into an effect), and `useCatalog` setting the loading state synchronously inside an effect (the update is queued as a microtask, which still runs before any loaded data arrives).

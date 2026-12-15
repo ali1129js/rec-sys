@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { searchMovies, type SearchIndex } from "../lib/search";
 import type { Movie } from "../lib/types";
 
@@ -14,6 +14,13 @@ export function SearchBox({ index, picked, disabled = false, onPick }: Props) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  // The active option goes back to the first one whenever the query changes. Adjusting state during
+  // render (instead of in an effect) avoids a second render after the list has already been shown.
+  const [activeForQuery, setActiveForQuery] = useState(query);
+  if (activeForQuery !== query) {
+    setActiveForQuery(query);
+    setActive(0);
+  }
   const inputRef = useRef<HTMLInputElement>(null);
   const baseId = useId();
   const listId = `${baseId}-list`;
@@ -23,8 +30,6 @@ export function SearchBox({ index, picked, disabled = false, onPick }: Props) {
     [index, query, picked],
   );
   const expanded = open && query.trim().length > 0;
-
-  useEffect(() => setActive(0), [query]);
 
   const choose = (movie: Movie) => {
     onPick(movie);

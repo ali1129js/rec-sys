@@ -29,11 +29,19 @@ export function useCatalog(
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [status, setStatus] = useState<CatalogStatus>({ phase: "loading-core" });
   const loadersRef = useRef(loaders);
-  loadersRef.current = loaders;
+  // Keep the latest loaders without reloading when only their identity changes, and without
+  // writing a ref during render.
+  useEffect(() => {
+    loadersRef.current = loaders;
+  }, [loaders]);
 
   useEffect(() => {
     let cancelled = false;
-    setStatus({ phase: "loading-core" });
+    // A retry starts from the loading state again. The update is queued so it does not run
+    // synchronously inside the effect.
+    queueMicrotask(() => {
+      if (!cancelled) setStatus({ phase: "loading-core" });
+    });
     (async () => {
       let coreRaw: unknown;
       try {
