@@ -1,4 +1,4 @@
-import { THEMES, THEME_LABELS, type Theme } from '../lib/theme';
+import { THEMES, THEME_LABELS, type Theme } from "../lib/theme";
 
 export function ThemeSwitcher({ theme, onChange }: { theme: Theme; onChange: (t: Theme) => void }) {
   return (
@@ -6,8 +6,14 @@ export function ThemeSwitcher({ theme, onChange }: { theme: Theme; onChange: (t:
       <legend>Theme</legend>
       <div className="segmented">
         {THEMES.map((t) => (
-          <label key={t} className={theme === t ? 'seg on' : 'seg'}>
-            <input type="radio" name="theme" value={t} checked={theme === t} onChange={() => onChange(t)} />
+          <label key={t} className={theme === t ? "seg on" : "seg"}>
+            <input
+              type="radio"
+              name="theme"
+              value={t}
+              checked={theme === t}
+              onChange={() => onChange(t)}
+            />
             <span>{THEME_LABELS[t]}</span>
           </label>
         ))}

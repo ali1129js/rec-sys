@@ -1,4 +1,4 @@
-import { decadeOf } from '../../src/lib/genres';
+import { decadeOf } from "../../src/lib/genres";
 
 export interface Candidate {
   id: number;
@@ -12,8 +12,20 @@ export interface Candidate {
  * that early cinema is represented, not drowned out by sheer volume.
  */
 export const DECADE_QUOTAS: Readonly<Record<number, number>> = {
-  1890: 12, 1900: 40, 1910: 110, 1920: 300, 1930: 450, 1940: 520, 1950: 620,
-  1960: 680, 1970: 700, 1980: 720, 1990: 740, 2000: 760, 2010: 780, 2020: 600,
+  1890: 12,
+  1900: 40,
+  1910: 110,
+  1920: 300,
+  1930: 450,
+  1940: 520,
+  1950: 620,
+  1960: 680,
+  1970: 700,
+  1980: 720,
+  1990: 740,
+  2000: 760,
+  2010: 780,
+  2020: 600,
 };
 
 export function selectByDecade(

@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { GENRES } from './genres';
+import { z } from "zod";
+import { GENRES } from "./genres";
 
 /**
  * On-disk formats for the two data files, validated with Zod at load time.
@@ -70,7 +70,7 @@ export type ContentFile = z.infer<typeof contentFileSchema>;
 export class DataValidationError extends Error {
   constructor(file: string, detail: string) {
     super(`Invalid ${file} data: ${detail}`);
-    this.name = 'DataValidationError';
+    this.name = "DataValidationError";
   }
 }
 
@@ -78,16 +78,18 @@ export class DataValidationError extends Error {
 export function validateCore(raw: unknown): CoreFile {
   const parsed = coreFileSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new DataValidationError('core', parsed.error.issues[0]?.message ?? 'schema mismatch');
+    throw new DataValidationError("core", parsed.error.issues[0]?.message ?? "schema mismatch");
   }
   const core = parsed.data;
   const n = core.items.length;
-  if (core.nn.length !== n) throw new DataValidationError('core', `nn has ${core.nn.length} rows, expected ${n}`);
+  if (core.nn.length !== n)
+    throw new DataValidationError("core", `nn has ${core.nn.length} rows, expected ${n}`);
   core.nn.forEach((row, i) => {
-    if (row.length % 2 !== 0) throw new DataValidationError('core', `nn row ${i} has odd length`);
+    if (row.length % 2 !== 0) throw new DataValidationError("core", `nn row ${i} has odd length`);
     for (let a = 0; a < row.length; a += 2) {
       const j = row[a] as number;
-      if (j >= n || j === i) throw new DataValidationError('core', `nn row ${i} references item ${j}`);
+      if (j >= n || j === i)
+        throw new DataValidationError("core", `nn row ${i} references item ${j}`);
     }
   });
   return core;
@@ -96,19 +98,20 @@ export function validateCore(raw: unknown): CoreFile {
 export function validateContent(raw: unknown, coreCount: number): ContentFile {
   const parsed = contentFileSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new DataValidationError('content', parsed.error.issues[0]?.message ?? 'schema mismatch');
+    throw new DataValidationError("content", parsed.error.issues[0]?.message ?? "schema mismatch");
   }
   const content = parsed.data;
   if (content.coreCount !== coreCount || content.coreFeatures.length !== coreCount) {
-    throw new DataValidationError('content', 'does not match the loaded core file');
+    throw new DataValidationError("content", "does not match the loaded core file");
   }
   const people = content.people.length;
   const bad = (ids: number[]) => ids.some((id) => id >= people);
   for (const it of content.items) {
-    if (bad(it[6]) || bad(it[7])) throw new DataValidationError('content', 'person index out of range');
+    if (bad(it[6]) || bad(it[7]))
+      throw new DataValidationError("content", "person index out of range");
   }
   for (const [d, c] of content.coreFeatures) {
-    if (bad(d) || bad(c)) throw new DataValidationError('content', 'person index out of range');
+    if (bad(d) || bad(c)) throw new DataValidationError("content", "person index out of range");
   }
   return content;
 }

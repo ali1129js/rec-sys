@@ -1,40 +1,38 @@
-import { maskToGenres } from './genres';
-import {
-  validateContent,
-  validateCore,
-  type ContentFile,
-  type CoreFile,
-} from './schema';
-import type { Catalog, Movie, Neighbour } from './types';
+import { maskToGenres } from "./genres";
+import { validateContent, validateCore, type ContentFile, type CoreFile } from "./schema";
+import type { Catalog, Movie, Neighbour } from "./types";
 
 const ratingOrNull = (r10: number): number | null => (r10 > 0 ? r10 / 10 : null);
 
 function coreMovies(core: CoreFile, content: ContentFile | null): Movie[] {
-  return core.items.map(([title, year, mask, imdb, rating10, votes, mlMean10, mlCount, alt], index) => {
-    const features = content?.coreFeatures[index];
-    return {
-      index,
-      source: 'movielens',
-      title,
-      year,
-      genreMask: mask,
-      genres: maskToGenres(mask),
-      imdbId: imdb,
-      imdbRating: ratingOrNull(rating10),
-      imdbVotes: votes,
-      mlMean: mlMean10 > 0 ? mlMean10 / 10 : null,
-      mlCount,
-      altTitles: alt ? alt.split(' | ') : [],
-      directors: features?.[0] ?? [],
-      cast: features?.[1] ?? [],
-    };
-  });
+  return core.items.map(
+    ([title, year, mask, imdb, rating10, votes, mlMean10, mlCount, alt], index) => {
+      const features = content?.coreFeatures[index];
+      return {
+        index,
+        source: "movielens",
+        title,
+        year,
+        genreMask: mask,
+        genres: maskToGenres(mask),
+        imdbId: imdb,
+        imdbRating: ratingOrNull(rating10),
+        imdbVotes: votes,
+        mlMean: mlMean10 > 0 ? mlMean10 / 10 : null,
+        mlCount,
+        altTitles: alt ? alt.split(" | ") : [],
+        directors: features?.[0] ?? [],
+        cast: features?.[1] ?? [],
+      };
+    },
+  );
 }
 
 function unpackNeighbours(core: CoreFile): Neighbour[][] {
   return core.nn.map((row) => {
     const list: Neighbour[] = [];
-    for (let a = 0; a < row.length; a += 2) list.push({ index: row[a] as number, sim: (row[a + 1] as number) / 1000 });
+    for (let a = 0; a < row.length; a += 2)
+      list.push({ index: row[a] as number, sim: (row[a + 1] as number) / 1000 });
     return list;
   });
 }
@@ -48,7 +46,7 @@ export function buildCatalog(coreRaw: unknown, contentRaw: unknown | null): Cata
     content.items.forEach(([title, year, mask, imdb, rating10, votes, directors, cast], k) => {
       movies.push({
         index: core.items.length + k,
-        source: 'wikidata',
+        source: "wikidata",
         title,
         year,
         genreMask: mask,

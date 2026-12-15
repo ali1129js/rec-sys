@@ -12,7 +12,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font:
+    16px/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   min-height: 100vh;
 }
 
@@ -113,13 +118,13 @@ legend,
   padding: 0;
 }
 
-input[type='text'],
+input[type="text"],
 select,
 button {
   font: inherit;
 }
 
-input[type='text'],
+input[type="text"],
 select {
   background: var(--bg);
   color: var(--text);
@@ -128,7 +133,7 @@ select {
   padding: 10px 12px;
   min-height: 44px;
 }
-input[type='text'] {
+input[type="text"] {
   width: 100%;
 }
 
@@ -160,7 +165,7 @@ button {
   min-width: 44px;
   padding: 8px 14px;
 }
-button.pick-toggle[aria-pressed='true'] {
+button.pick-toggle[aria-pressed="true"] {
   background-color: var(--badge-content-bg);
   background-image: linear-gradient(to bottom, var(--jade-from), var(--jade-to));
   color: var(--on-badge-content);
@@ -190,7 +195,7 @@ button.pick-toggle[aria-pressed='true'] {
 .search {
   position: relative;
 }
-.hero .search input[type='text'] {
+.hero .search input[type="text"] {
   min-height: 56px;
   font-size: 1.1rem;
 }
@@ -260,11 +265,11 @@ button.pick-toggle[aria-pressed='true'] {
   box-shadow: none;
   background-image: none;
 }
-.chip[aria-pressed='true'] {
+.chip[aria-pressed="true"] {
   font-weight: 600;
 }
-.chip[aria-pressed='true']::before {
-  content: '✓ ';
+.chip[aria-pressed="true"]::before {
+  content: "✓ ";
 }
 
 .picks {
@@ -453,7 +458,7 @@ button.pick-toggle[aria-pressed='true'] {
   overflow: hidden;
 }
 .poster-art::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0 0 auto 0;
   height: 45%;
@@ -536,12 +541,14 @@ button.pick-toggle[aria-pressed='true'] {
   button,
   .chip,
   .card {
-    transition: background-color 0.12s, box-shadow 0.12s;
+    transition:
+      background-color 0.12s,
+      box-shadow 0.12s;
   }
 }
 
-html[data-motion='static'] button,
-html[data-motion='static'] .chip,
-html[data-motion='static'] .card {
+html[data-motion="static"] button,
+html[data-motion="static"] .chip,
+html[data-motion="static"] .card {
   transition: none;
 }

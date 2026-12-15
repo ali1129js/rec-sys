@@ -15,7 +15,9 @@
     "shots": "tsx e2e/shots.ts",
     "shots:final": "tsx e2e/final-shots.ts",
     "guard": "node scripts/leak-guard.mjs . --exclude package-lock.json",
-    "guard:history": "git log -p --pretty=format: --all -- . \":(exclude)package-lock.json\" \":(exclude)yarn.lock\" | node scripts/leak-guard.mjs --stdin"
+    "guard:history": "git log -p --pretty=format: --all -- . \":(exclude)package-lock.json\" \":(exclude)yarn.lock\" | node scripts/leak-guard.mjs --stdin",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -33,6 +35,7 @@
     "axe-core": "^4.14.0",
     "jsdom": "^29.1.1",
     "playwright-core": "^1.64.1",
+    "prettier": "^3.10.3",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.5",

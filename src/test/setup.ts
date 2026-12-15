@@ -1,6 +1,6 @@
-import '@testing-library/jest-dom/vitest';
-import { afterEach } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import "@testing-library/jest-dom/vitest";
+import { afterEach } from "vitest";
+import { cleanup } from "@testing-library/react";
 
 afterEach(() => {
   cleanup();
@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 // jsdom lacks a few browser APIs the app touches.
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   window.matchMedia ??= ((query: string) => ({
     matches: false,
     media: query,

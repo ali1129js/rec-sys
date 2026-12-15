@@ -1,4 +1,4 @@
-import type { Movie } from './types';
+import type { Movie } from "./types";
 
 /**
  * Safe title search. User input is never compiled into a regular expression, so characters like
@@ -7,13 +7,13 @@ import type { Movie } from './types';
  */
 export function normalize(text: string): string {
   return text
-    .normalize('NFKD')
-    .replace(/\p{M}+/gu, '')
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
     .toLowerCase()
-    .replace(/&/g, ' and ')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/&/g, " and ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
-    .replace(/\s+/g, ' ');
+    .replace(/\s+/g, " ");
 }
 
 interface Entry {
@@ -35,8 +35,8 @@ export function buildSearchIndex(movies: readonly Movie[]): SearchIndex {
       return {
         movie,
         title,
-        words: title.split(' '),
-        alt: normalize(movie.altTitles.join(' ')),
+        words: title.split(" "),
+        alt: normalize(movie.altTitles.join(" ")),
         year: String(movie.year),
       };
     }),
@@ -56,7 +56,8 @@ const YEAR_TOKEN = /^\d{4}$/;
 function rank(entry: Entry, query: string, tokens: string[]): number | null {
   if (entry.title === query) return 0;
   if (entry.title.startsWith(query)) return 1;
-  const wordPrefix = (t: string) => entry.words.some((w) => w.startsWith(t)) || (YEAR_TOKEN.test(t) && entry.year === t);
+  const wordPrefix = (t: string) =>
+    entry.words.some((w) => w.startsWith(t)) || (YEAR_TOKEN.test(t) && entry.year === t);
   if (tokens.every(wordPrefix)) return 2;
   const anywhere = (t: string) =>
     entry.title.includes(t) || entry.alt.includes(t) || (YEAR_TOKEN.test(t) && entry.year === t);
@@ -64,17 +65,23 @@ function rank(entry: Entry, query: string, tokens: string[]): number | null {
   return null;
 }
 
-export function searchMovies(index: SearchIndex, rawQuery: string, opts: SearchOptions = {}): Movie[] {
+export function searchMovies(
+  index: SearchIndex,
+  rawQuery: string,
+  opts: SearchOptions = {},
+): Movie[] {
   const limit = opts.limit ?? 8;
   const query = normalize(rawQuery.slice(0, MAX_QUERY));
   if (query.length === 0) return [];
-  const tokens = query.split(' ');
+  const tokens = query.split(" ");
   const hits: { movie: Movie; r: number }[] = [];
   for (const entry of index.entries) {
     if (opts.exclude?.has(entry.movie.index)) continue;
     const r = rank(entry, query, tokens);
     if (r !== null) hits.push({ movie: entry.movie, r });
   }
-  hits.sort((a, b) => a.r - b.r || b.movie.imdbVotes - a.movie.imdbVotes || a.movie.index - b.movie.index);
+  hits.sort(
+    (a, b) => a.r - b.r || b.movie.imdbVotes - a.movie.imdbVotes || a.movie.index - b.movie.index,
+  );
   return hits.slice(0, limit).map((h) => h.movie);
 }

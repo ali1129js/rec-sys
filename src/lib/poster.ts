@@ -1,4 +1,4 @@
-const TONES = ['cobalt', 'pewter', 'jade', 'garnet', 'saffron', 'lagoon'] as const;
+const TONES = ["cobalt", "pewter", "jade", "garnet", "saffron", "lagoon"] as const;
 export type PosterTone = (typeof TONES)[number];
 
 const ARTICLES = /^(the|a|an)\s+/i;
@@ -12,7 +12,7 @@ export function posterTone(title: string): PosterTone {
 
 /** First letter used on the poster, skipping a leading English article. */
 export function posterLetter(title: string): string {
-  const core = title.replace(ARTICLES, '').trim();
+  const core = title.replace(ARTICLES, "").trim();
   const ch = [...core].find((c) => /\p{L}/u.test(c)) ?? [...title].find((c) => /\p{L}/u.test(c));
-  return (ch ?? '?').toUpperCase();
+  return (ch ?? "?").toUpperCase();
 }

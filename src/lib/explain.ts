@@ -1,10 +1,10 @@
-import type { Recommendation } from './recommender';
-import type { Catalog } from './types';
+import type { Recommendation } from "./recommender";
+import type { Catalog } from "./types";
 
 const list = (names: string[]): string => {
-  if (names.length <= 1) return names[0] ?? '';
+  if (names.length <= 1) return names[0] ?? "";
   if (names.length === 2) return `${names[0]} and ${names[1]}`;
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 };
 
 export interface Explanation {
@@ -22,14 +22,14 @@ export function explain(catalog: Catalog, rec: Recommendation): Explanation {
     .filter((t): t is string => t !== undefined);
   const named = names.slice(0, MAX_NAMED);
   const more = names.length - named.length;
-  const who = list(named) + (more > 0 ? ` and ${more} more` : '');
+  const who = list(named) + (more > 0 ? ` and ${more} more` : "");
 
-  if (rec.kind === 'collaborative') {
+  if (rec.kind === "collaborative") {
     const top = rec.reasons[0];
     const pct = top ? Math.round(top.strength * 100) : 0;
     return {
       headline: `Because you liked ${who}`,
-      detail: `MovieLens viewers who rated ${named.length > 1 ? 'those' : 'that film'} highly tended to rate this highly too (strongest link ${pct}% similarity).`,
+      detail: `MovieLens viewers who rated ${named.length > 1 ? "those" : "that film"} highly tended to rate this highly too (strongest link ${pct}% similarity).`,
     };
   }
 

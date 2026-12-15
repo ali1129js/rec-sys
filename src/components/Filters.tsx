@@ -1,6 +1,6 @@
-import { GENRES, decadeLabel } from '../lib/genres';
-import type { Mode, SortKey } from '../lib/recommender';
-import type { Action, AppState } from '../lib/state';
+import { GENRES, decadeLabel } from "../lib/genres";
+import type { Mode, SortKey } from "../lib/recommender";
+import type { Action, AppState } from "../lib/state";
 
 interface Props {
   state: AppState;
@@ -9,17 +9,17 @@ interface Props {
 }
 
 const SORTS: [SortKey, string][] = [
-  ['relevance', 'Best match'],
-  ['imdb', 'IMDb rating'],
-  ['newest', 'Newest first'],
-  ['oldest', 'Oldest first'],
+  ["relevance", "Best match"],
+  ["imdb", "IMDb rating"],
+  ["newest", "Newest first"],
+  ["oldest", "Oldest first"],
 ];
 
 export function Filters({ state, dispatch, decades }: Props) {
   const mask = state.filters.genreMask;
   const modes: [Mode, string, string][] = [
-    ['popular', 'Popular', 'Well-known films first'],
-    ['gems', 'Hidden gems', 'Favour less-watched films'],
+    ["popular", "Popular", "Well-known films first"],
+    ["gems", "Hidden gems", "Favour less-watched films"],
   ];
   return (
     <section aria-labelledby="filters-h" className="panel">
@@ -36,14 +36,18 @@ export function Filters({ state, dispatch, decades }: Props) {
                 type="button"
                 className="chip"
                 aria-pressed={on}
-                onClick={() => dispatch({ type: 'toggleGenre', genre: g })}
+                onClick={() => dispatch({ type: "toggleGenre", genre: g })}
               >
                 {g}
               </button>
             );
           })}
           {mask !== 0 && (
-            <button type="button" className="link-button" onClick={() => dispatch({ type: 'clearGenres' })}>
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => dispatch({ type: "clearGenres" })}
+            >
               Clear genres
             </button>
           )}
@@ -57,8 +61,13 @@ export function Filters({ state, dispatch, decades }: Props) {
           </label>
           <select
             id="decade"
-            value={state.filters.decade ?? ''}
-            onChange={(e) => dispatch({ type: 'setDecade', decade: e.target.value === '' ? null : Number(e.target.value) })}
+            value={state.filters.decade ?? ""}
+            onChange={(e) =>
+              dispatch({
+                type: "setDecade",
+                decade: e.target.value === "" ? null : Number(e.target.value),
+              })
+            }
           >
             <option value="">Any decade</option>
             {decades.map((d) => (
@@ -73,7 +82,11 @@ export function Filters({ state, dispatch, decades }: Props) {
           <label className="field-label" htmlFor="sort">
             Sort by
           </label>
-          <select id="sort" value={state.sort} onChange={(e) => dispatch({ type: 'setSort', sort: e.target.value as SortKey })}>
+          <select
+            id="sort"
+            value={state.sort}
+            onChange={(e) => dispatch({ type: "setSort", sort: e.target.value as SortKey })}
+          >
             {SORTS.map(([k, label]) => (
               <option key={k} value={k}>
                 {label}
@@ -86,13 +99,13 @@ export function Filters({ state, dispatch, decades }: Props) {
           <legend>Discovery</legend>
           <div className="segmented">
             {modes.map(([k, label, hint]) => (
-              <label key={k} className={state.mode === k ? 'seg on' : 'seg'}>
+              <label key={k} className={state.mode === k ? "seg on" : "seg"}>
                 <input
                   type="radio"
                   name="mode"
                   value={k}
                   checked={state.mode === k}
-                  onChange={() => dispatch({ type: 'setMode', mode: k })}
+                  onChange={() => dispatch({ type: "setMode", mode: k })}
                 />
                 <span>{label}</span>
                 <span className="visually-hidden"> – {hint}</span>

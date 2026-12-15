@@ -1,5 +1,5 @@
-import { popcount } from './genres';
-import type { Catalog, Movie } from './types';
+import { popcount } from "./genres";
+import type { Catalog, Movie } from "./types";
 
 /**
  * Pure recommender functions. Nothing here mutates its inputs or the catalogue.
@@ -14,8 +14,8 @@ import type { Catalog, Movie } from './types';
  * Those results are always labelled content-based; they are not collaborative evidence.
  */
 
-export type Mode = 'popular' | 'gems';
-export type SortKey = 'relevance' | 'imdb' | 'newest' | 'oldest';
+export type Mode = "popular" | "gems";
+export type SortKey = "relevance" | "imdb" | "newest" | "oldest";
 
 export interface Filters {
   /** Show films with any of these genre bits (OR). 0 = no genre filter. */
@@ -39,7 +39,7 @@ export interface Recommendation {
   movie: Movie;
   score: number;
   reasons: Reason[];
-  kind: 'collaborative' | 'content';
+  kind: "collaborative" | "content";
 }
 
 export interface RecommendOptions {
@@ -60,7 +60,7 @@ export function passesFilters(movie: Movie, f: Filters): boolean {
 }
 
 function popularityFactor(catalog: Catalog, index: number, mode: Mode, meanVotes: number): number {
-  if (mode !== 'gems') return 1;
+  if (mode !== "gems") return 1;
   const votes = Math.max(1, catalog.movies[index]?.imdbVotes ?? 1);
   return Math.pow(Math.max(votes, 1) / meanVotes, GEM_BETA);
 }
@@ -71,15 +71,21 @@ function meanVotesOf(catalog: Catalog): number {
   return sum / Math.max(1, catalog.movies.length);
 }
 
-export function sortRecommendations(list: readonly Recommendation[], sort: SortKey): Recommendation[] {
+export function sortRecommendations(
+  list: readonly Recommendation[],
+  sort: SortKey,
+): Recommendation[] {
   const copy = [...list];
-  const byScore = (a: Recommendation, b: Recommendation) => b.score - a.score || a.movie.index - b.movie.index;
+  const byScore = (a: Recommendation, b: Recommendation) =>
+    b.score - a.score || a.movie.index - b.movie.index;
   switch (sort) {
-    case 'imdb':
-      return copy.sort((a, b) => (b.movie.imdbRating ?? -1) - (a.movie.imdbRating ?? -1) || byScore(a, b));
-    case 'newest':
+    case "imdb":
+      return copy.sort(
+        (a, b) => (b.movie.imdbRating ?? -1) - (a.movie.imdbRating ?? -1) || byScore(a, b),
+      );
+    case "newest":
       return copy.sort((a, b) => b.movie.year - a.movie.year || byScore(a, b));
-    case 'oldest':
+    case "oldest":
       return copy.sort((a, b) => a.movie.year - b.movie.year || byScore(a, b));
     default:
       return copy.sort(byScore);
@@ -125,7 +131,7 @@ export function recommendCollaborative(
         movie,
         score: score / popularityFactor(catalog, index, opts.mode, meanVotes),
         reasons: [...reasons].sort((a, b) => b.strength - a.strength),
-        kind: 'collaborative',
+        kind: "collaborative",
       });
     }
     return out;
@@ -147,7 +153,9 @@ export function recommendCollaborative(
     results = assemble();
   }
 
-  const best = [...results].sort((a, b) => b.score - a.score || a.movie.index - b.movie.index).slice(0, opts.limit);
+  const best = [...results]
+    .sort((a, b) => b.score - a.score || a.movie.index - b.movie.index)
+    .slice(0, opts.limit);
   return sortRecommendations(best, opts.sort);
 }
 
@@ -192,7 +200,12 @@ export interface ContentLink {
   shared: string[];
 }
 
-export function contentLink(catalog: Catalog, seed: Movie, cand: Movie, w: ContentWeights = CONTENT_WEIGHTS): ContentLink | null {
+export function contentLink(
+  catalog: Catalog,
+  seed: Movie,
+  cand: Movie,
+  w: ContentWeights = CONTENT_WEIGHTS,
+): ContentLink | null {
   const sharedGenreMask = seed.genreMask & cand.genreMask;
   const dirs = intersect(seed.directors, cand.directors);
   const cast = intersect(seed.cast, cand.cast);
@@ -206,11 +219,25 @@ export function contentLink(catalog: Catalog, seed: Movie, cand: Movie, w: Conte
   const castScore = Math.min(1, cast.length / 2);
   const strength = w.genre * genre + w.director * dirScore + w.cast * castScore + w.era * era;
   const shared: string[] = [];
-  if (dirs.length) shared.push(`director ${dirs.map((i) => catalog.people[i]).filter(Boolean).slice(0, 2).join(' & ')}`);
-  if (cast.length) shared.push(`cast ${cast.map((i) => catalog.people[i]).filter(Boolean).slice(0, 2).join(' & ')}`);
+  if (dirs.length)
+    shared.push(
+      `director ${dirs
+        .map((i) => catalog.people[i])
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(" & ")}`,
+    );
+  if (cast.length)
+    shared.push(
+      `cast ${cast
+        .map((i) => catalog.people[i])
+        .filter(Boolean)
+        .slice(0, 2)
+        .join(" & ")}`,
+    );
   const genres = cand.genres.filter((g) => seed.genres.includes(g));
-  if (genres.length) shared.push(genres.slice(0, 3).join('/'));
-  if (era === 1) shared.push('same era');
+  if (genres.length) shared.push(genres.slice(0, 3).join("/"));
+  if (era === 1) shared.push("same era");
   return { strength, shared };
 }
 
@@ -226,7 +253,12 @@ export function recommendContent(
   const out: Recommendation[] = [];
 
   for (const cand of catalog.movies) {
-    if (seedSet.has(cand.index) || opts.exclude?.has(cand.index) || !passesFilters(cand, opts.filters)) continue;
+    if (
+      seedSet.has(cand.index) ||
+      opts.exclude?.has(cand.index) ||
+      !passesFilters(cand, opts.filters)
+    )
+      continue;
     let total = 0;
     const reasons: Reason[] = [];
     for (const seed of seedMovies) {
@@ -242,16 +274,21 @@ export function recommendContent(
       movie: cand,
       score: (total * prior) / popularityFactor(catalog, cand.index, opts.mode, meanVotes),
       reasons: reasons.sort((a, b) => b.strength - a.strength),
-      kind: 'content',
+      kind: "content",
     });
   }
-  const best = out.sort((a, b) => b.score - a.score || a.movie.index - b.movie.index).slice(0, opts.limit);
+  const best = out
+    .sort((a, b) => b.score - a.score || a.movie.index - b.movie.index)
+    .slice(0, opts.limit);
   return sortRecommendations(best, opts.sort);
 }
 
 export function recommend(catalog: Catalog, seeds: readonly number[], opts: RecommendOptions) {
   const collaborative = recommendCollaborative(catalog, seeds, opts);
-  const shown = new Set<number>([...(opts.exclude ?? []), ...collaborative.map((r) => r.movie.index)]);
+  const shown = new Set<number>([
+    ...(opts.exclude ?? []),
+    ...collaborative.map((r) => r.movie.index),
+  ]);
   const content = recommendContent(catalog, seeds, { ...opts, exclude: shown });
   return { collaborative, content };
 }

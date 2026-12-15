@@ -1,4 +1,4 @@
-import type { Motion } from '../lib/motion';
+import type { Motion } from "../lib/motion";
 
 interface Props {
   value: Motion;
@@ -23,12 +23,12 @@ function MotionIcon({ pressed }: { pressed: boolean }) {
 }
 
 export function MotionToggle({ value, onChange, reducedMotion }: Props) {
-  const pressed = !reducedMotion && value === 'animated';
+  const pressed = !reducedMotion && value === "animated";
   const label = reducedMotion
-    ? 'Background stays static because the system asks for reduced motion'
+    ? "Background stays static because the system asks for reduced motion"
     : pressed
-      ? 'Stop background animation'
-      : 'Play background animation';
+      ? "Stop background animation"
+      : "Play background animation";
   return (
     <button
       type="button"
@@ -36,7 +36,7 @@ export function MotionToggle({ value, onChange, reducedMotion }: Props) {
       aria-label={label}
       aria-pressed={pressed}
       disabled={reducedMotion}
-      onClick={() => onChange(pressed ? 'static' : 'animated')}
+      onClick={() => onChange(pressed ? "static" : "animated")}
     >
       <MotionIcon pressed={pressed} />
     </button>

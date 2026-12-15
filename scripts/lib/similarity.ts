@@ -28,7 +28,11 @@ export function createAccumulator(n: number): PairAccumulator {
  * Add one user. `items` must be strictly ascending item indices in [0, n);
  * `centred[k]` is that user's centred rating of `items[k]`.
  */
-export function addUser(acc: PairAccumulator, items: ArrayLike<number>, centred: ArrayLike<number>): void {
+export function addUser(
+  acc: PairAccumulator,
+  items: ArrayLike<number>,
+  centred: ArrayLike<number>,
+): void {
   const { n, dot, count } = acc;
   const m = items.length;
   for (let a = 0; a < m; a++) {

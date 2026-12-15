@@ -1,7 +1,7 @@
-import { explain } from '../lib/explain';
-import type { Recommendation } from '../lib/recommender';
-import { imdbUrl, type Catalog } from '../lib/types';
-import { PosterArt } from './PosterArt';
+import { explain } from "../lib/explain";
+import type { Recommendation } from "../lib/recommender";
+import { imdbUrl, type Catalog } from "../lib/types";
+import { PosterArt } from "./PosterArt";
 
 interface Props {
   catalog: Catalog;
@@ -12,7 +12,11 @@ interface Props {
 }
 
 const votesLabel = (v: number): string =>
-  v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : v >= 1000 ? `${Math.round(v / 1000)}K` : String(v);
+  v >= 1_000_000
+    ? `${(v / 1_000_000).toFixed(1)}M`
+    : v >= 1000
+      ? `${Math.round(v / 1000)}K`
+      : String(v);
 
 export function ResultList({ catalog, recs, picked, onPick, onUnpick }: Props) {
   return (
@@ -21,25 +25,30 @@ export function ResultList({ catalog, recs, picked, onPick, onUnpick }: Props) {
         const m = rec.movie;
         const why = explain(catalog, rec);
         return (
-          <li key={m.index} className={rec.kind === 'content' ? 'card card-content' : 'card card-cf'} data-kind={rec.kind}>
+          <li
+            key={m.index}
+            className={rec.kind === "content" ? "card card-content" : "card card-cf"}
+            data-kind={rec.kind}
+          >
             <PosterArt title={m.title} year={m.year} />
             <div className="card-body">
               <div className="card-head">
                 <h3>
                   {m.title} <span className="year">({m.year})</span>
                 </h3>
-                <span className={rec.kind === 'content' ? 'badge badge-content' : 'badge badge-cf'}>
-                  {rec.kind === 'content' ? 'Content-based' : 'Ratings (MovieLens)'}
+                <span className={rec.kind === "content" ? "badge badge-content" : "badge badge-cf"}>
+                  {rec.kind === "content" ? "Content-based" : "Ratings (MovieLens)"}
                 </span>
               </div>
               <p className="meta">
-                {m.genres.join(' · ')}
+                {m.genres.join(" · ")}
                 {m.imdbRating !== null && (
                   <>
-                    {' '}
+                    {" "}
                     <span className="rating">
                       <span aria-hidden="true">★</span> {m.imdbRating.toFixed(1)}
-                      <span className="visually-hidden"> out of 10 on IMDb</span> ({votesLabel(m.imdbVotes)} votes){' '}
+                      <span className="visually-hidden"> out of 10 on IMDb</span> (
+                      {votesLabel(m.imdbVotes)} votes){" "}
                     </span>
                   </>
                 )}
@@ -62,7 +71,7 @@ export function ResultList({ catalog, recs, picked, onPick, onUnpick }: Props) {
                 aria-label={`Add ${m.title} to my picks`}
                 onClick={() => (picked.has(m.index) ? onUnpick(m.index) : onPick(m.index))}
               >
-                {picked.has(m.index) ? 'Added' : 'Add to my picks'}
+                {picked.has(m.index) ? "Added" : "Add to my picks"}
               </button>
             </div>
           </li>

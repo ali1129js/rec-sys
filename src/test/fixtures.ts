@@ -1,6 +1,6 @@
-import { GENRES, genresToMask } from '../lib/genres';
-import { buildCatalog } from '../lib/catalog';
-import type { Catalog } from '../lib/types';
+import { GENRES, genresToMask } from "../lib/genres";
+import { buildCatalog } from "../lib/catalog";
+import type { Catalog } from "../lib/types";
 
 const m = (...g: string[]) => genresToMask(g);
 
@@ -18,17 +18,17 @@ const m = (...g: string[]) => genresToMask(g);
  */
 export const coreRaw = {
   v: 1,
-  built: '2026-10-29',
+  built: "2026-10-29",
   genres: [...GENRES],
-  movielens: { dataset: 'ml-32m', users: 200948, ratings: 32000204, through: '2023-10-12' },
-  imdbSnapshot: '2026-10-29',
+  movielens: { dataset: "ml-32m", users: 200948, ratings: 32000204, through: "2023-10-12" },
+  imdbSnapshot: "2026-10-29",
   items: [
-    ['Toy Story', 1995, m('Animation', 'Children', 'Comedy'), 114709, 83, 1100000, 39, 80000, ''],
-    ['Toy Story 2', 1999, m('Animation', 'Children', 'Comedy'), 120363, 79, 600000, 38, 60000, ''],
-    ['Heat', 1995, m('Action', 'Crime', 'Thriller'), 113277, 83, 700000, 39, 50000, ''],
-    ['Se7en', 1995, m('Crime', 'Thriller', 'Mystery'), 114369, 86, 1900000, 41, 90000, ''],
-    ['The Matrix', 1999, m('Action', 'Sci-Fi'), 133093, 87, 2000000, 41, 120000, ''],
-    ['Obscure Gem', 2001, m('Action', 'Crime'), 999999, 72, 3000, 36, 900, ''],
+    ["Toy Story", 1995, m("Animation", "Children", "Comedy"), 114709, 83, 1100000, 39, 80000, ""],
+    ["Toy Story 2", 1999, m("Animation", "Children", "Comedy"), 120363, 79, 600000, 38, 60000, ""],
+    ["Heat", 1995, m("Action", "Crime", "Thriller"), 113277, 83, 700000, 39, 50000, ""],
+    ["Se7en", 1995, m("Crime", "Thriller", "Mystery"), 114369, 86, 1900000, 41, 90000, ""],
+    ["The Matrix", 1999, m("Action", "Sci-Fi"), 133093, 87, 2000000, 41, 120000, ""],
+    ["Obscure Gem", 2001, m("Action", "Crime"), 999999, 72, 3000, 36, 900, ""],
   ],
   nn: [
     [1, 600],
@@ -42,13 +42,13 @@ export const coreRaw = {
 
 export const contentRaw = {
   v: 1,
-  built: '2026-10-29',
+  built: "2026-10-29",
   coreCount: 6,
-  people: ['Michael Mann', 'Robert De Niro', 'Val Kilmer', 'Fritz Lang'],
+  people: ["Michael Mann", "Robert De Niro", "Val Kilmer", "Fritz Lang"],
   items: [
-    ['Metropolis', 1927, m('Sci-Fi', 'Drama'), 17136, 83, 180000, [3], []],
-    ['Ronin', 1998, m('Action', 'Crime', 'Thriller'), 122690, 72, 150000, [], [1]],
-    ['Dune', 2021, m('Sci-Fi', 'Adventure'), 1160419, 80, 700000, [], []],
+    ["Metropolis", 1927, m("Sci-Fi", "Drama"), 17136, 83, 180000, [3], []],
+    ["Ronin", 1998, m("Action", "Crime", "Thriller"), 122690, 72, 150000, [], [1]],
+    ["Dune", 2021, m("Sci-Fi", "Adventure"), 1160419, 80, 700000, [], []],
   ],
   coreFeatures: [
     [[], []],
@@ -60,4 +60,5 @@ export const contentRaw = {
   ],
 };
 
-export const fixture = (withContent = true): Catalog => buildCatalog(coreRaw, withContent ? contentRaw : null);
+export const fixture = (withContent = true): Catalog =>
+  buildCatalog(coreRaw, withContent ? contentRaw : null);

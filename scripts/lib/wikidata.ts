@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { WD_CACHE } from './paths';
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { WD_CACHE } from "./paths";
 
 /**
  * Wikidata Query Service client for the build script. Wikidata structured data is CC0.
@@ -9,9 +9,9 @@ import { WD_CACHE } from './paths';
  * 429/5xx, and an on-disk cache keyed by the query text so reruns cost nothing.
  * The endpoint is configurable because the service is migrating to a new backend in 2026-27.
  */
-const ENDPOINT = process.env.WDQS_ENDPOINT ?? 'https://query.wikidata.org/sparql';
+const ENDPOINT = process.env.WDQS_ENDPOINT ?? "https://query.wikidata.org/sparql";
 const USER_AGENT =
-  'rec-sys-build/2.0 (https://github.com/ali1129js/rec-sys; personal portfolio project; build-time only)';
+  "rec-sys-build/2.0 (https://github.com/ali1129js/rec-sys; personal portfolio project; build-time only)";
 const MIN_GAP_MS = 1500;
 
 export type Binding = Record<string, string>;
@@ -21,10 +21,12 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function sparql(query: string): Promise<Binding[]> {
   await mkdir(WD_CACHE, { recursive: true });
-  const key = createHash('sha1').update(ENDPOINT + query).digest('hex');
+  const key = createHash("sha1")
+    .update(ENDPOINT + query)
+    .digest("hex");
   const file = join(WD_CACHE, `${key}.json`);
   try {
-    return JSON.parse(await readFile(file, 'utf8')) as Binding[];
+    return JSON.parse(await readFile(file, "utf8")) as Binding[];
   } catch {
     /* cache miss */
   }
@@ -35,22 +37,23 @@ export async function sparql(query: string): Promise<Binding[]> {
     lastRequest = Date.now();
     try {
       const res = await fetch(ENDPOINT, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'User-Agent': USER_AGENT,
-          Accept: 'application/sparql-results+json',
-          'Content-Type': 'application/x-www-form-urlencoded',
+          "User-Agent": USER_AGENT,
+          Accept: "application/sparql-results+json",
+          "Content-Type": "application/x-www-form-urlencoded",
         },
         body: new URLSearchParams({ query }).toString(),
         signal: AbortSignal.timeout(75_000),
       });
       if (res.status === 429 || res.status >= 500) {
-        const retry = Number(res.headers.get('retry-after')) || 5 * attempt;
+        const retry = Number(res.headers.get("retry-after")) || 5 * attempt;
         console.warn(`  wikidata ${res.status}, retrying in ${retry}s (attempt ${attempt})`);
         await sleep(retry * 1000);
         continue;
       }
-      if (!res.ok) throw new Error(`Wikidata HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      if (!res.ok)
+        throw new Error(`Wikidata HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
       const json = (await res.json()) as {
         results: { bindings: Record<string, { value: string }>[] };
       };
@@ -64,12 +67,12 @@ export async function sparql(query: string): Promise<Binding[]> {
       await sleep(4000 * attempt);
     }
   }
-  throw new Error('Wikidata request failed after 8 attempts');
+  throw new Error("Wikidata request failed after 8 attempts");
 }
 
-export const tt = (id: number): string => `tt${String(id).padStart(7, '0')}`;
+export const tt = (id: number): string => `tt${String(id).padStart(7, "0")}`;
 export const parseTt = (s: string): number => Number(s.slice(2));
-const values = (ids: readonly number[]): string => ids.map((i) => `"${tt(i)}"`).join(' ');
+const values = (ids: readonly number[]): string => ids.map((i) => `"${tt(i)}"`).join(" ");
 
 export interface WdMeta {
   title: string;
@@ -116,7 +119,7 @@ export interface PersonLinks {
   cast: number[];
 }
 
-const qNum = (uri: string): number => Number(uri.slice(uri.lastIndexOf('/') + 2));
+const qNum = (uri: string): number => Number(uri.slice(uri.lastIndexOf("/") + 2));
 
 /**
  * Directors (P57) and cast members (P161) as bare Wikidata ids. Labels and fame are deliberately
@@ -135,7 +138,7 @@ SELECT DISTINCT ?imdb ?role ?p WHERE {
     if (!r.imdb || !r.p) continue;
     const id = parseTt(r.imdb);
     const entry = out.get(id) ?? { directors: [], cast: [] };
-    (r.role === 'd' ? entry.directors : entry.cast).push(qNum(r.p));
+    (r.role === "d" ? entry.directors : entry.cast).push(qNum(r.p));
     out.set(id, entry);
   }
   return out;
@@ -145,7 +148,7 @@ SELECT DISTINCT ?imdb ?role ?p WHERE {
 export async function fetchLabels(qids: readonly number[]): Promise<Map<number, string>> {
   const rows = await sparql(`
 SELECT ?p ?name WHERE {
-  VALUES ?p { ${qids.map((q) => `wd:Q${q}`).join(' ')} }
+  VALUES ?p { ${qids.map((q) => `wd:Q${q}`).join(" ")} }
   ?p rdfs:label ?name . FILTER(LANG(?name) = "en")
 }`);
   const out = new Map<number, string>();

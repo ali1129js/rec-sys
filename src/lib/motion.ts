@@ -1,22 +1,22 @@
-export const MOTIONS = ['static', 'animated'] as const;
+export const MOTIONS = ["static", "animated"] as const;
 export type Motion = (typeof MOTIONS)[number];
 
-const KEY = 'rec-sys-motion';
+const KEY = "rec-sys-motion";
 
 export const isMotion = (value: unknown): value is Motion => MOTIONS.includes(value as Motion);
 
 export function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
     : false;
 }
 
 export function readStoredMotion(): Motion {
   try {
     const stored = window.localStorage.getItem(KEY);
-    return stored === 'animated' ? 'animated' : 'static';
+    return stored === "animated" ? "animated" : "static";
   } catch {
-    return 'static';
+    return "static";
   }
 }
 
@@ -25,7 +25,7 @@ export function initialMotion(): Motion {
 }
 
 export function effectiveMotion(stored: Motion, reduced: boolean = prefersReducedMotion()): Motion {
-  return reduced ? 'static' : stored;
+  return reduced ? "static" : stored;
 }
 
 export function applyMotion(motion: Motion, reduced: boolean = prefersReducedMotion()): void {

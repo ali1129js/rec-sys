@@ -8,11 +8,30 @@
  */
 
 const ARTICLES = [
-  'The', 'A', 'An', 'Il', 'Le', 'La', 'Les', 'Lo', 'Gli', "L'", 'Der', 'Die', 'Das', 'El', 'Los',
-  'Las', 'Un', 'Une', 'Het', 'Ein', 'Eine',
+  "The",
+  "A",
+  "An",
+  "Il",
+  "Le",
+  "La",
+  "Les",
+  "Lo",
+  "Gli",
+  "L'",
+  "Der",
+  "Die",
+  "Das",
+  "El",
+  "Los",
+  "Las",
+  "Un",
+  "Une",
+  "Het",
+  "Ein",
+  "Eine",
 ];
 
-const ARTICLE_RE = new RegExp(`^(.+), (${ARTICLES.map((a) => a.replace("'", "\\'")).join('|')})$`);
+const ARTICLE_RE = new RegExp(`^(.+), (${ARTICLES.map((a) => a.replace("'", "\\'")).join("|")})$`);
 const YEAR_RE = /\(\s*(\d{4})(?:\s*[-–]\s*\d{0,4})?\s*\)\s*$/;
 const TRAILING_GROUP_RE = /\s*\(([^()]+)\)\s*$/;
 
@@ -35,7 +54,7 @@ export function fixArticle(name: string): string {
 }
 
 export function parseMovieLensTitle(raw: string): ParsedTitle {
-  let text = raw.normalize('NFC').trim();
+  let text = raw.normalize("NFC").trim();
   let year: number | null = null;
 
   const y = YEAR_RE.exec(text);
@@ -55,7 +74,7 @@ export function parseMovieLensTitle(raw: string): ParsedTitle {
 
   const alt = groups
     .flatMap((group) => group.split(/\s*;\s*/))
-    .map((a) => a.replace(/^a\.k\.a\.\s*/i, '').trim())
+    .map((a) => a.replace(/^a\.k\.a\.\s*/i, "").trim())
     .filter((a) => a.length > 0)
     .map(fixArticle);
 

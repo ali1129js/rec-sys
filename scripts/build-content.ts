@@ -1,13 +1,20 @@
-import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { decadeLabel, decadeOf, genresToMask } from '../src/lib/genres';
-import { validateContent, type ContentFile } from '../src/lib/schema';
-import { readImdbCandidates, readImdbRatings } from './lib/imdb';
-import { IMDB_BASICS, IMDB_RATINGS, OUT_DIR, WORK_DIR } from './lib/paths';
-import { DECADE_QUOTAS, selectByDecade, type Candidate } from './lib/select';
-import { chunk, fetchGenres, fetchLabels, fetchMeta, fetchPersonLinks, type PersonLinks } from './lib/wikidata';
-import { mapGenreLabels } from './lib/wikidataGenres';
-import type { CoreItemMeta } from './build-core';
+import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { decadeLabel, decadeOf, genresToMask } from "../src/lib/genres";
+import { validateContent, type ContentFile } from "../src/lib/schema";
+import { readImdbCandidates, readImdbRatings } from "./lib/imdb";
+import { IMDB_BASICS, IMDB_RATINGS, OUT_DIR, WORK_DIR } from "./lib/paths";
+import { DECADE_QUOTAS, selectByDecade, type Candidate } from "./lib/select";
+import {
+  chunk,
+  fetchGenres,
+  fetchLabels,
+  fetchMeta,
+  fetchPersonLinks,
+  type PersonLinks,
+} from "./lib/wikidata";
+import { mapGenreLabels } from "./lib/wikidataGenres";
+import type { CoreItemMeta } from "./build-core";
 
 const OVERSHOOT = 1.7;
 const MIN_VOTES = 200;
@@ -16,21 +23,31 @@ const DIRECTORS_PER_FILM = 3;
 
 export async function buildContent(): Promise<void> {
   const t0 = Date.now();
-  const log = (m: string) => console.log(`[content ${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}`);
+  const log = (m: string) =>
+    console.log(`[content ${((Date.now() - t0) / 1000).toFixed(0)}s] ${m}`);
 
-  const coreMeta = JSON.parse(await readFile(join(WORK_DIR, 'core-items.json'), 'utf8')) as CoreItemMeta[];
+  const coreMeta = JSON.parse(
+    await readFile(join(WORK_DIR, "core-items.json"), "utf8"),
+  ) as CoreItemMeta[];
   const coreIds = new Set(coreMeta.map((m) => m.imdb));
-  const [basics, ratings] = await Promise.all([readImdbCandidates(IMDB_BASICS), readImdbRatings(IMDB_RATINGS)]);
+  const [basics, ratings] = await Promise.all([
+    readImdbCandidates(IMDB_BASICS),
+    readImdbRatings(IMDB_RATINGS),
+  ]);
   log(`imdb candidates=${basics.size} ratings=${ratings.size}`);
 
   const candidates: Candidate[] = [];
   for (const b of basics.values()) {
-    if (b.type === 'movie' && b.runtime > 0 && b.runtime < 40) continue;
+    if (b.type === "movie" && b.runtime > 0 && b.runtime < 40) continue;
     const r = ratings.get(b.id);
     if (!r) continue;
     candidates.push({ id: b.id, year: b.year, votes: r.votes });
   }
-  const picked = selectByDecade(candidates, DECADE_QUOTAS, { exclude: coreIds, overshoot: OVERSHOOT, minVotes: MIN_VOTES });
+  const picked = selectByDecade(candidates, DECADE_QUOTAS, {
+    exclude: coreIds,
+    overshoot: OVERSHOOT,
+    minVotes: MIN_VOTES,
+  });
   log(`candidates after quota overshoot: ${picked.length}`);
   const ids = picked.map((c) => c.id);
 
@@ -81,7 +98,9 @@ export async function buildContent(): Promise<void> {
   };
   const extraFeats = finalIds.map(pick);
   const coreFeats = coreImdb.map(pick);
-  const survivors = [...new Set([...extraFeats, ...coreFeats].flatMap(([d, c]) => [...d, ...c]))].sort((a, b) => a - b);
+  const survivors = [
+    ...new Set([...extraFeats, ...coreFeats].flatMap(([d, c]) => [...d, ...c])),
+  ].sort((a, b) => a - b);
   log(`people surviving pruning: ${survivors.length}`);
 
   const labels = new Map<number, string>();
@@ -89,7 +108,9 @@ export async function buildContent(): Promise<void> {
     for (const [q, name] of await fetchLabels(part)) labels.set(q, name);
     if (i % 10 === 0) log(`labels ${i + 1}/${Math.ceil(survivors.length / 300)}`);
   }
-  const vocabQ = survivors.filter((q) => labels.has(q)).sort((a, b) => (labels.get(a) as string).localeCompare(labels.get(b) as string) || a - b);
+  const vocabQ = survivors
+    .filter((q) => labels.has(q))
+    .sort((a, b) => (labels.get(a) as string).localeCompare(labels.get(b) as string) || a - b);
   const vocab = vocabQ.map((q) => labels.get(q) as string);
   const index = new Map(vocabQ.map((q, i) => [q, i]));
   const toIdx = (qs: number[]) => qs.flatMap((q) => (index.has(q) ? [index.get(q) as number] : []));
@@ -116,12 +137,13 @@ export async function buildContent(): Promise<void> {
     coreFeatures: coreFeats.map(([d, ca]) => [toIdx(d), toIdx(ca)]),
   };
   validateContent(content, coreMeta.length);
-  await writeFile(join(OUT_DIR, 'content.json'), JSON.stringify(content));
+  await writeFile(join(OUT_DIR, "content.json"), JSON.stringify(content));
 
   const perDecade = new Map<number, number>();
-  for (const it of content.items) perDecade.set(decadeOf(it[1]), (perDecade.get(decadeOf(it[1])) ?? 0) + 1);
+  for (const it of content.items)
+    perDecade.set(decadeOf(it[1]), (perDecade.get(decadeOf(it[1])) ?? 0) + 1);
   for (const [d, n] of [...perDecade].sort((a, b) => a[0] - b[0])) {
-    log(`${decadeLabel(d)}: ${n} (quota ${DECADE_QUOTAS[d] ?? '-'})`);
+    log(`${decadeLabel(d)}: ${n} (quota ${DECADE_QUOTAS[d] ?? "-"})`);
   }
   log(`wrote content.json: ${content.items.length} extra titles, ${vocab.length} people`);
 }

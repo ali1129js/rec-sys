@@ -1,6 +1,6 @@
-import type { Genre } from './genres';
+import type { Genre } from "./genres";
 
-export type Source = 'movielens' | 'wikidata';
+export type Source = "movielens" | "wikidata";
 
 export interface Movie {
   /** Position in `Catalog.movies`. Core (MovieLens) films come first. */
@@ -46,4 +46,5 @@ export interface Catalog {
   };
 }
 
-export const imdbUrl = (imdbId: number): string => `https://www.imdb.com/title/tt${String(imdbId).padStart(7, '0')}/`;
+export const imdbUrl = (imdbId: number): string =>
+  `https://www.imdb.com/title/tt${String(imdbId).padStart(7, "0")}/`;

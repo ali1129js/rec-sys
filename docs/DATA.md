@@ -19,11 +19,11 @@ its query backend in 2026-27).
 - The 3,000 most-rated MovieLens 32M films that have a release year, an IMDb link and at least one genre.
 - **Titles** go through `scripts/lib/titles.ts` (natural word order, alternative titles split out, a real year or
   the film is dropped, so there is no year 0).
-- **Similarity**: item-item *adjusted cosine* (ratings centred on each user's mean), computed over all 32M ratings in
+- **Similarity**: item-item _adjusted cosine_ (ratings centred on each user's mean), computed over all 32M ratings in
   two streaming passes (`scripts/lib/similarity.ts`).
-  - *Shrinkage*: `sim * n / (n + 50)` where `n` is the number of users who rated both films, so thinly supported pairs
+  - _Shrinkage_: `sim * n / (n + 50)` where `n` is the number of users who rated both films, so thinly supported pairs
     cannot rank first.
-  - *Popularity damping* when choosing neighbours: score `= sim / (pop_j / meanPop)^0.1`.
+  - _Popularity damping_ when choosing neighbours: score `= sim / (pop_j / meanPop)^0.1`.
   - The 30 best neighbours per film are stored as `[index, similarity * 1000, ...]`.
 - Also stored per film: IMDb rating and vote count (snapshot date in the file), MovieLens mean and count.
 - **No user-level data.** Only per-film aggregates and film-to-film similarities.

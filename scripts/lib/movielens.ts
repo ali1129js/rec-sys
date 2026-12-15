@@ -1,10 +1,10 @@
-import { createReadStream } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
 
 /** Minimal quote-aware CSV line splitter (MovieLens quotes titles that contain commas). */
 export function splitCsvLine(line: string): string[] {
   const out: string[] = [];
-  let cur = '';
+  let cur = "";
   let quoted = false;
   for (let i = 0; i < line.length; i++) {
     const ch = line[i] as string;
@@ -15,9 +15,9 @@ export function splitCsvLine(line: string): string[] {
       } else if (ch === '"') quoted = false;
       else cur += ch;
     } else if (ch === '"') quoted = true;
-    else if (ch === ',') {
+    else if (ch === ",") {
       out.push(cur);
-      cur = '';
+      cur = "";
     } else cur += ch;
   }
   out.push(cur);
@@ -31,15 +31,15 @@ export interface MovieRow {
 }
 
 export async function readMovies(path: string): Promise<Map<number, MovieRow>> {
-  const text = await readFile(path, 'utf8');
+  const text = await readFile(path, "utf8");
   const map = new Map<number, MovieRow>();
-  const lines = text.split('\n');
+  const lines = text.split("\n");
   for (let i = 1; i < lines.length; i++) {
-    const line = (lines[i] as string).replace(/\r$/, '');
+    const line = (lines[i] as string).replace(/\r$/, "");
     if (!line) continue;
     const [id, title, genres] = splitCsvLine(line);
     if (id === undefined || title === undefined) continue;
-    const g = genres && genres !== '(no genres listed)' ? genres.split('|') : [];
+    const g = genres && genres !== "(no genres listed)" ? genres.split("|") : [];
     map.set(Number(id), { movieId: Number(id), title, genres: g });
   }
   return map;
@@ -47,11 +47,11 @@ export async function readMovies(path: string): Promise<Map<number, MovieRow>> {
 
 /** movieId -> numeric IMDb id (the "tt" prefix and zero padding removed). */
 export async function readLinks(path: string): Promise<Map<number, number>> {
-  const text = await readFile(path, 'utf8');
+  const text = await readFile(path, "utf8");
   const map = new Map<number, number>();
-  const lines = text.split('\n');
+  const lines = text.split("\n");
   for (let i = 1; i < lines.length; i++) {
-    const [id, imdb] = (lines[i] as string).replace(/\r$/, '').split(',');
+    const [id, imdb] = (lines[i] as string).replace(/\r$/, "").split(",");
     if (id && imdb) map.set(Number(id), Number(imdb));
   }
   return map;
@@ -74,7 +74,9 @@ export async function forEachRating(
   let seenDot = false;
   let headerDone = false;
 
-  for await (const chunk of createReadStream(path, { highWaterMark: 1 << 22 }) as AsyncIterable<Buffer>) {
+  for await (const chunk of createReadStream(path, {
+    highWaterMark: 1 << 22,
+  }) as AsyncIterable<Buffer>) {
     for (let i = 0; i < chunk.length; i++) {
       const b = chunk[i] as number;
       if (!headerDone) {
@@ -86,7 +88,12 @@ export async function forEachRating(
       } else if (b === 10) {
         cb(user, movie, whole * 2 + half);
         rows++;
-        field = 0; user = 0; movie = 0; whole = 0; half = 0; seenDot = false;
+        field = 0;
+        user = 0;
+        movie = 0;
+        whole = 0;
+        half = 0;
+        seenDot = false;
       } else if (b >= 48 && b <= 57) {
         const d = b - 48;
         if (field === 0) user = user * 10 + d;

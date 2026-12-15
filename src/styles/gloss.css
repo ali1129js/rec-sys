@@ -57,7 +57,7 @@
 }
 
 :root,
-[data-theme='khaki'] {
+[data-theme="khaki"] {
   color-scheme: light;
   --bg: #d8cdae;
   --surface: #ebe4d0;
@@ -91,7 +91,7 @@
     0 8px 18px -6px rgb(42 36 24 / 0.28);
 }
 
-[data-theme='graphite'] {
+[data-theme="graphite"] {
   color-scheme: dark;
   --bg: #1e2329;
   --surface: #2a313a;
@@ -125,7 +125,7 @@
     0 10px 22px -6px rgb(0 0 0 / 0.55);
 }
 
-[data-theme='midnight'] {
+[data-theme="midnight"] {
   color-scheme: dark;
   --bg: #1b1428;
   --surface: #2a2238;
@@ -159,37 +159,37 @@
     0 10px 22px -6px rgb(0 0 0 / 0.65);
 }
 
-.poster-art[data-tone='cobalt'] {
+.poster-art[data-tone="cobalt"] {
   --tone: #2f6bff;
   --tone-from: #2f6bff;
   --tone-to: #1f58e0;
   --tone-on: #ffffff;
 }
-.poster-art[data-tone='pewter'] {
+.poster-art[data-tone="pewter"] {
   --tone: #7a8394;
   --tone-from: #8a92a1;
   --tone-to: #6a7384;
   --tone-on: #111111;
 }
-.poster-art[data-tone='jade'] {
+.poster-art[data-tone="jade"] {
   --tone: #00b386;
   --tone-from: #1abb92;
   --tone-to: #009a73;
   --tone-on: #111111;
 }
-.poster-art[data-tone='garnet'] {
+.poster-art[data-tone="garnet"] {
   --tone: #d42d47;
   --tone-from: #d42d47;
   --tone-to: #b8243c;
   --tone-on: #ffffff;
 }
-.poster-art[data-tone='saffron'] {
+.poster-art[data-tone="saffron"] {
   --tone: #ffb000;
   --tone-from: #ffb81a;
   --tone-to: #e09a00;
   --tone-on: #111111;
 }
-.poster-art[data-tone='lagoon'] {
+.poster-art[data-tone="lagoon"] {
   --tone: #00c2d1;
   --tone-from: #1ac8d6;
   --tone-to: #00a8b5;
@@ -198,8 +198,10 @@
 
 .skip,
 .seg.on,
-.chip[aria-pressed='true'],
-button:not(.link-button):not(.motion-toggle):not(.chip):not(.icon-button):not(.pick button):not(.list-row) {
+.chip[aria-pressed="true"],
+button:not(.link-button):not(.motion-toggle):not(.chip):not(.icon-button):not(.pick button):not(
+    .list-row
+  ) {
   background-color: var(--accent);
   background-image: linear-gradient(to bottom, var(--cobalt-from), var(--cobalt-to));
   color: var(--on-accent);
@@ -240,7 +242,7 @@ button:not(.link-button):not(.motion-toggle):not(.chip):not(.icon-button):not(.p
   background-image: none;
 }
 
-.motion-toggle[aria-pressed='true'] {
+.motion-toggle[aria-pressed="true"] {
   background-color: var(--accent);
   background-image: linear-gradient(to bottom, var(--cobalt-from), var(--cobalt-to));
   color: var(--on-accent);
@@ -258,12 +260,18 @@ button:not(.link-button):not(.motion-toggle):not(.chip):not(.icon-button):not(.p
 }
 
 @keyframes gloss-drift {
-  0% { background-position: 0% 40%; }
-  50% { background-position: 100% 60%; }
-  100% { background-position: 0% 40%; }
+  0% {
+    background-position: 0% 40%;
+  }
+  50% {
+    background-position: 100% 60%;
+  }
+  100% {
+    background-position: 0% 40%;
+  }
 }
 
-html[data-motion='animated'] body {
+html[data-motion="animated"] body {
   background-color: var(--bg);
   background-image: linear-gradient(
     125deg,
@@ -278,7 +286,7 @@ html[data-motion='animated'] body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-motion='animated'] body {
+  html[data-motion="animated"] body {
     animation: none;
     background-image: none;
     background-color: var(--bg);

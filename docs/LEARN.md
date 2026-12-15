@@ -31,3 +31,9 @@ See `src/lib/schema.ts`, `src/lib/useCatalog.ts`, `src/lib/theme.ts` and `src/li
 Colours live as CSS variables in `src/styles/gloss.css`. A test parses that file and checks WCAG AA for text (4.5:1, rounded to two decimals) and 3:1 for control borders, including official gloss fills (Cobalt, Pewter, Jade, Garnet, Saffron, Lagoon). Graphite's softer card border is not treated as a control edge; inputs use `--control-border`. The motion toggle sits next to the theme switch, defaults to static, and is forced static when the system asks for reduced motion.
 
 See `src/styles/contrast.test.ts` and `src/components/MotionToggle.tsx`.
+
+## Formatting is checked in CI (REC-03)
+
+The repo had no formatter. Prettier is now a dev dependency, with `.prettierrc.json` (printWidth 100, trailingComma all, the same as the other personal repos), `.prettierignore` for build output, the lockfile and the generated `public/data` files, and the scripts `format` and `format:check`. The files were formatted once; the diff only changes whitespace, line breaks and Markdown list markers, and all 245 tests still pass.
+
+The `ci` job in `deploy.yml` runs `npm run format:check` right after `npm ci`, so a file that drifts from the style fails CI. The Pages deploy steps are unchanged. Lesson: a formatter is only useful if something checks it. Running the check in CI is what keeps the style from drifting back.

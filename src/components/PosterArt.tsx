@@ -1,4 +1,4 @@
-import { posterLetter, posterTone } from '../lib/poster';
+import { posterLetter, posterTone } from "../lib/poster";
 
 export function PosterArt({ title, year }: { title: string; year: number }) {
   return (
